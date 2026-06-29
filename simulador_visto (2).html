@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Simulador — Visto Americano</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0f1117;--surf:#181c27;--surf2:#1f2436;
+  --bd:rgba(255,255,255,0.08);--bd2:rgba(255,255,255,0.14);
+  --txt:#f0f2f7;--mut:#7b82a0;
+  --ac:#3b82f6;--ac-bg:rgba(59,130,246,0.12);--ac-bd:rgba(59,130,246,0.3);
+  --gr:#22c55e;--gr-bg:rgba(34,197,94,0.1);--gr-bd:rgba(34,197,94,0.3);
+  --yl:#f59e0b;--yl-bg:rgba(245,158,11,0.1);--yl-bd:rgba(245,158,11,0.3);
+  --rd:#ef4444;--rd-bg:rgba(239,68,68,0.1);--rd-bd:rgba(239,68,68,0.3);
+  --pu-bg:rgba(99,102,241,0.1);--pu-bd:rgba(99,102,241,0.3);--pu:#c4b5fd;
+  --cy-bg:rgba(6,182,212,0.08);--cy-bd:rgba(6,182,212,0.2);--cy:#67e8f9;
+  --r:12px;
+}
+html,body{height:100%;background:var(--bg);color:var(--txt);font-family:'Inter',sans-serif;overflow-x:hidden}
+body{display:flex;flex-direction:column;min-height:100vh;padding-bottom:env(safe-area-inset-bottom,20px)}
+
+/* HEADER */
+.hdr{background:var(--surf);border-bottom:1px solid var(--bd);padding:14px 16px;position:sticky;top:0;z-index:100}
+.hdr-in{max-width:600px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+.hdr-t{font-size:15px;font-weight:600;letter-spacing:-0.01em}
+.hdr-s{font-size:11px;color:var(--mut);margin-top:2px}
+
+/* MAIN */
+.main{max-width:600px;margin:0 auto;padding:16px 14px;flex:1;width:100%}
+
+/* LABELS */
+.lbl{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:0.08em;color:var(--mut);margin-bottom:10px}
+
+/* MODO TABS */
+.tabs{display:flex;gap:8px;margin-bottom:16px}
+.tab{flex:1;padding:10px;border-radius:8px;border:1px solid var(--bd);background:var(--surf);color:var(--mut);font-size:13px;font-weight:500;cursor:pointer;text-align:center;transition:all 0.15s;min-height:44px}
+.tab.on{background:var(--ac-bg);border-color:var(--ac);color:var(--ac)}
+
+/* CANDIDATOS */
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:16px}
+.cand{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:12px;cursor:pointer;text-align:left;transition:all 0.15s;min-height:44px}
+.cand:active{transform:scale(0.98)}
+.cand.on{border-color:var(--ac);background:var(--ac-bg)}
+.cav{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;margin-bottom:8px}
+.cn{font-size:13px;font-weight:600;color:var(--txt)}
+.cr{font-size:11px;color:var(--mut);margin-top:2px;line-height:1.3}
+.cbadge{display:inline-block;padding:2px 6px;border-radius:4px;font-size:10px;font-weight:600;margin-top:5px}
+.ok{background:var(--gr-bg);color:var(--gr)}
+.med{background:var(--yl-bg);color:var(--yl)}
+.hi{background:var(--rd-bg);color:var(--rd)}
+
+/* INFO BOX */
+.info{background:var(--ac-bg);border:1px solid var(--ac-bd);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:12px;color:#93c5fd;line-height:1.6}
+.info strong{color:var(--txt)}
+.ginfo{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--mut);line-height:1.6}
+
+/* PROGRESSO */
+.prog{height:3px;background:var(--bd);border-radius:2px;margin-bottom:14px;overflow:hidden}
+.progf{height:100%;background:var(--ac);border-radius:2px;transition:width 0.4s ease}
+
+/* CHAT */
+.chat{background:var(--surf);border:1px solid var(--bd);border-radius:var(--r);margin-bottom:12px;overflow:hidden;display:flex;flex-direction:column}
+.chdr{padding:12px 14px;border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:8px;flex-shrink:0}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--gr);animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:0.4}}
+.cht{font-size:12px;color:var(--mut)}
+.cht strong{color:var(--txt)}
+.msgs{padding:14px;min-height:220px;max-height:400px;overflow-y:auto;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+.msg{display:flex;gap:8px;align-items:flex-start}
+.msg.u{flex-direction:row-reverse}
+.mav{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex-shrink:0}
+.cav2{background:#1e3a5f;color:var(--ac)}
+.uav{background:#1a3a2a;color:var(--gr)}
+.bub{max-width:80%;padding:9px 12px;border-radius:11px;font-size:13px;line-height:1.55}
+.msg.c .bub{background:var(--surf2);border:1px solid var(--bd);color:var(--txt);border-top-left-radius:3px}
+.msg.u .bub{background:#1a3a5f;border:1px solid var(--ac-bd);color:var(--txt);border-top-right-radius:3px}
+.mlbl{font-size:10px;color:var(--mut);margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:0.05em}
+
+/* FEEDBACK */
+.fbw{margin-left:38px;display:flex;flex-direction:column;gap:7px}
+.fb{padding:10px 12px;border-radius:9px;font-size:12px;line-height:1.6}
+.fg{background:var(--gr-bg);border:1px solid var(--gr-bd);color:#86efac}
+.fw{background:var(--yl-bg);border:1px solid var(--yl-bd);color:#fcd34d}
+.fr{background:var(--rd-bg);border:1px solid var(--rd-bd);color:#fca5a5}
+.fid{background:var(--pu-bg);border:1px solid var(--pu-bd);color:var(--pu)}
+.fdc{background:var(--cy-bg);border:1px solid var(--cy-bd);color:var(--cy)}
+.fll{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:0.07em;margin-bottom:4px;opacity:0.8}
+.fit{font-style:italic}
+
+/* TYPING */
+.typ{display:flex;align-items:center;gap:6px;padding:9px 12px;background:var(--surf2);border:1px solid var(--bd);border-radius:11px;border-top-left-radius:3px;width:fit-content}
+.typ span{width:5px;height:5px;border-radius:50%;background:var(--mut);animation:bou 1.2s infinite}
+.typ span:nth-child(2){animation-delay:0.2s}
+.typ span:nth-child(3){animation-delay:0.4s}
+@keyframes bou{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-5px)}}
+
+/* INPUT */
+.inp-area{padding:12px 14px;border-top:1px solid var(--bd);background:var(--surf);flex-shrink:0}
+.inp-row{display:flex;gap:8px;align-items:flex-end}
+.tinp{flex:1;background:var(--surf2);border:1px solid var(--bd2);border-radius:10px;padding:10px 12px;font-size:14px;color:var(--txt);font-family:'Inter',sans-serif;resize:none;line-height:1.5;max-height:100px;overflow-y:auto;-webkit-appearance:none;appearance:none}
+.tinp:focus{outline:none;border-color:var(--ac)}
+.tinp::placeholder{color:var(--mut)}
+.tinp:disabled{opacity:0.35}
+.bsend,.bmic{width:44px;height:44px;border-radius:10px;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all 0.15s;flex-shrink:0;-webkit-appearance:none}
+.bsend{background:var(--ac);color:#fff}
+.bsend:disabled{background:var(--surf2);color:var(--mut);cursor:not-allowed}
+.bmic{background:var(--surf2);border:1px solid var(--bd2);color:var(--mut)}
+.bmic.rec{background:var(--rd-bg);border-color:var(--rd);color:var(--rd);animation:mp 1s infinite}
+@keyframes mp{0%,100%{opacity:1}50%{opacity:0.6}}
+.mhint{font-size:11px;color:var(--mut);margin-top:7px;text-align:center}
+.mhint.rec{color:var(--rd)}
+
+/* MIC UNSUPPORTED */
+.mic-note{font-size:11px;color:var(--yl);margin-top:7px;text-align:center;background:var(--yl-bg);border-radius:6px;padding:6px 10px;line-height:1.4}
+
+/* BUTTONS */
+.bnext{width:100%;padding:13px;background:var(--surf2);border:1px solid var(--bd2);border-radius:var(--r);color:var(--txt);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:10px;-webkit-appearance:none;min-height:44px}
+.bnext:active{opacity:0.8}
+.bres{width:100%;padding:11px;background:transparent;border:1px solid var(--bd);border-radius:var(--r);color:var(--mut);font-size:13px;cursor:pointer;-webkit-appearance:none;min-height:44px}
+.bres:active{opacity:0.8}
+
+/* EMPTY */
+.emp{text-align:center;padding:36px 20px;color:var(--mut)}
+.emp-ic{font-size:36px;margin-bottom:10px}
+.emp-t{font-size:13px;line-height:1.6}
+
+.hidden{display:none!important}
+.msgs::-webkit-scrollbar{width:3px}
+.msgs::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-in">
+    <div>
+      <div class="hdr-t">Simulador — Visto Americano</div>
+      <div class="hdr-s">Grupo · Entrevista 16/07 · Porto Alegre</div>
+    </div>
+    <span style="font-size:22px">🇺🇸</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <div class="info">
+    <strong>Viagem:</strong> Orlando + Nova York · 19 dez 2026 → 02 jan 2027 (14 dias) · Turismo · Sem parentes nos EUA
+  </div>
+
+  <div class="lbl">Modo de treino</div>
+  <div class="tabs">
+    <div class="tab on" onclick="setModo('individual')" id="ti">Individual</div>
+    <div class="tab" onclick="setModo('grupo')" id="tg">Grupo</div>
+  </div>
+
+  <div id="cs">
+    <div class="lbl">Quem está treinando?</div>
+    <div class="cands">
+      <button class="cand" onclick="setCand('renata')" id="br">
+        <div class="cav" style="background:#1e3a5f;color:#60a5fa">RE</div>
+        <div class="cn">Renata</div>
+        <div class="cr">Eng. Civil · PJ · THA</div>
+        <div class="cbadge med">Atenção</div>
+      </button>
+      <button class="cand" onclick="setCand('kassio')" id="bk">
+        <div class="cav" style="background:#1a3a2a;color:#4ade80">KA</div>
+        <div class="cn">Kassio</div>
+        <div class="cr">Empresário · Bado Vidros</div>
+        <div class="cbadge ok">Favorável</div>
+      </button>
+      <button class="cand" onclick="setCand('jheniffer')" id="bj">
+        <div class="cav" style="background:#3a2a1a;color:#fbbf24">JH</div>
+        <div class="cn">Jheniffer</div>
+        <div class="cr">Analista · TECVERDE · CLT</div>
+        <div class="cbadge med">Atenção</div>
+      </button>
+      <button class="cand" onclick="setCand('wesley')" id="bw">
+        <div class="cav" style="background:#3a1a1a;color:#f87171">WE</div>
+        <div class="cn">Wesley</div>
+        <div class="cr">Coordenador · TECVERDE · PJ</div>
+        <div class="cbadge hi">Sensível</div>
+      </button>
+    </div>
+  </div>
+
+  <div class="ginfo hidden" id="gi">
+    Modo grupo: qualquer um responde. Se identifique antes. Ex: <em>"Kassio: Sou empresário..."</em>
+  </div>
+
+  <div class="prog"><div class="progf" id="pf" style="width:0%"></div></div>
+
+  <div class="chat">
+    <div class="chdr">
+      <div class="dot"></div>
+      <div class="cht"><strong>Cônsul Virtual</strong> · Consulado Porto Alegre</div>
+    </div>
+    <div class="msgs" id="msgs">
+      <div class="emp">
+        <div class="emp-ic">🎯</div>
+        <div class="emp-t">Selecione quem vai treinar<br>para começar.</div>
+      </div>
+    </div>
+    <div class="inp-area" id="ia">
+      <div class="inp-row">
+        <textarea class="tinp" id="ui" placeholder="Digite sua resposta..." rows="1"
+          onkeydown="hk(event)" oninput="ar(this)" disabled></textarea>
+        <button class="bmic" id="bm" onclick="toggleMic()" aria-label="Gravar resposta por voz">🎤</button>
+        <button class="bsend" id="bs" onclick="send()" disabled aria-label="Enviar resposta">➤</button>
+      </div>
+      <div class="mhint" id="mh" id="mh">Toque em 🎤 para responder por voz</div>
+      <div class="mic-note hidden" id="mn">Voz não disponível neste navegador — use o campo de texto acima.</div>
+    </div>
+  </div>
+
+  <button class="bnext hidden" id="bn" onclick="next()">Próxima pergunta →</button>
+  <button class="bres hidden" id="brt" onclick="reset()">↺ Recomeçar treino</button>
+
+</div>
+
+<script>
+// ── DADOS ──────────────────────────────────────────────────────────────────
+const P = {
+  renata:{nome:"Renata",av:"RE",ctx:`Candidata: Renata, 29 anos, engenheira civil.
+Emprego: THA Engenharia, controle de custos, 3 meses, vínculo PJ. Antes em outra empresa do mesmo setor.
+Bens: apartamento financiado em Araucária/PR, casa e moto, todos em seu nome.
+Estado civil: casada 2 anos com Kassio, moram em Araucária.
+Financeiro: imposto de renda, cartão internacional.
+Sem parentes nos EUA.
+Viagem: turismo, Orlando+Nova York, 19/12/2026 a 02/01/2027 (14 dias), com marido e casal de amigos.
+Atenção: 3 meses de emprego e PJ podem gerar questionamento. Resposta correta: ser direta e curta, não se justificar.`},
+  kassio:{nome:"Kassio",av:"KA",ctx:`Candidato: Kassio, 31 anos, empresário.
+Empresa: Bado Vidros e Esquadrias, Curitiba, quase 2 anos, 9 funcionários CLT.
+Bens: apartamento financiado em Araucária/PR (com esposa Renata).
+Estado civil: casado 2 anos com Renata. Tem filha de relacionamento anterior em Curitiba com a mãe.
+Financeiro: empresa com faturamento, IR, cartão internacional.
+Sem parentes nos EUA.
+Viagem: turismo, Orlando+Nova York, 19/12/2026 a 02/01/2027 (14 dias).
+Ponto forte: filha no Brasil é vínculo fortíssimo. Empresa com funcionários dependentes.`},
+  jheniffer:{nome:"Jheniffer",av:"JH",ctx:`Candidata: Jheniffer, 29 anos, analista.
+Emprego: TECVERDE, CLT, 6 meses, São Paulo. Transferida de Araucária/PR por motivo de trabalho.
+Bens: apartamento financiado em Araucária/PR (nome do casal) e carro. Mora de aluguel em SP pela transferência.
+Estado civil: casada 5 anos com Wesley.
+Financeiro: CLT com holerite, IR, cartão internacional.
+Sem parentes nos EUA.
+Viagem: turismo, Orlando+Nova York, 19/12/2026 a 02/01/2027 (14 dias).
+PONTO CRÍTICO: tem apartamento em Araucária mas mora de aluguel em SP. Cônsul vai perguntar. Resposta certa: "A empresa pediu que eu me mudasse para SP. Meu marido também foi transferido. O apartamento em Araucária continua sendo nosso." Sem hesitação, sem defensividade.`},
+  wesley:{nome:"Wesley",av:"WE",ctx:`Candidato: Wesley, ~30 anos, coordenador.
+Emprego: TECVERDE, coordenador, 4+ anos, promovido, PJ (comum para liderança). Transferido para SP pela promoção.
+Bens: apartamento financiado em Araucária/PR (nome do casal) e carro.
+Estado civil: casado 5 anos com Jheniffer.
+Financeiro: PJ com contrato, IR, cartão internacional.
+Histórico viagens: viajou para outros países para competições de judô representando o Brasil. Sempre retornou — ponto POSITIVO.
+Sem parentes nos EUA.
+Viagem: turismo, Orlando+Nova York, 19/12/2026 a 02/01/2027 (14 dias).
+PONTO MAIS CRÍTICO: visto negado anteriormente, vários anos atrás, quando era mais jovem e sem estabilidade. Hoje: 4+ anos mesma empresa, promoção, casado 5 anos, imóvel, carro. Responder com calma, firmeza, naturalidade. Sem drama, sem defensividade, sem atacar decisão anterior. Mostrar concretamente o que mudou.`}
+};
+
+const QI = {
+  renata:[
+    "Bom dia. Qual é a sua profissão e onde trabalha?",
+    "Há quanto tempo está nesse emprego?",
+    "Qual o motivo da sua viagem aos Estados Unidos?",
+    "Para quais cidades vai?",
+    "Por quanto tempo pretende ficar?",
+    "Com quem está viajando?",
+    "O que você tem no Brasil?",
+    "Quem está pagando essa viagem?",
+    "Três meses de emprego é muito pouco. Como posso ter certeza de que vai voltar?"
+  ],
+  kassio:[
+    "Bom dia. Qual é a sua profissão?",
+    "Há quanto tempo sua empresa está em operação?",
+    "Você tem filhos?",
+    "Sua filha vai junto na viagem?",
+    "Quem cuida da empresa enquanto você viaja?",
+    "Qual o motivo da viagem?",
+    "Por quanto tempo vai ficar nos Estados Unidos?",
+    "O que você tem no Brasil que garante que vai voltar?"
+  ],
+  jheniffer:[
+    "Bom dia. Qual é a sua profissão e onde trabalha?",
+    "Onde você mora atualmente?",
+    "Você tem apartamento em Araucária mas mora de aluguel em São Paulo. Me explica isso.",
+    "Você pretende continuar morando em São Paulo?",
+    "O que você tem no Brasil?",
+    "Há quanto tempo é casada?",
+    "Qual o motivo da viagem?",
+    "Quem paga a viagem?"
+  ],
+  wesley:[
+    "Bom dia. Qual é a sua profissão?",
+    "Seu visto americano foi negado anteriormente. O que mudou desde então?",
+    "Há quanto tempo está na empresa atual?",
+    "Você já viajou para o exterior antes?",
+    "Por que se mudou para São Paulo?",
+    "Você mora de aluguel mas tem apartamento em Araucária. Por quê?",
+    "O que garante que vai voltar para o Brasil dessa vez?",
+    "Você tem parentes morando nos Estados Unidos?"
+  ]
+};
+
+const QG = [
+  "Bom dia a todos. Qual é o motivo da viagem de vocês?",
+  "Como vocês se conhecem?",
+  "Para quais cidades vão nos Estados Unidos?",
+  "Por quanto tempo ficam?",
+  "Cada um me diz o que faz profissionalmente.",
+  "Quem está pagando essa viagem?",
+  "Renata — sua amiga Jheniffer mora em São Paulo e você em Araucária. Como mantêm a amizade?",
+  "Kassio — sua esposa está há apenas 3 meses no emprego. Não é instável demais?",
+  "Jheniffer — você tem apartamento em Araucária mas paga aluguel em São Paulo. Explica isso.",
+  "Renata — você confirma que a Jheniffer foi para SP por causa do trabalho?",
+  "Wesley — seu visto foi negado antes. Por que está tentando de novo?",
+  "Kassio — você sabia que o Wesley teve o visto negado antes?",
+  "Cada um: o que tem no Brasil que garante que vai voltar?"
+];
+
+// ── ESTADO ────────────────────────────────────────────────────────────────
+let modo='individual', cand=null, idx=0, aguarda=false, boas=0;
+let recog=null, gravando=false, typEl=null, typFbEl=null;
+let micSuport = false;
+
+// ── DETECTA SUPORTE AO MIC ────────────────────────────────────────────────
+(function(){
+  const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
+  micSuport = !!SR;
+  if(!micSuport){
+    document.getElementById('bm').classList.add('hidden');
+    document.getElementById('mn').classList.remove('hidden');
+    document.getElementById('mh').classList.add('hidden');
+  }
+})();
+
+// ── MODO ──────────────────────────────────────────────────────────────────
+function setModo(m){
+  modo=m;
+  document.getElementById('ti').classList.toggle('on',m==='individual');
+  document.getElementById('tg').classList.toggle('on',m==='grupo');
+  document.getElementById('cs').classList.toggle('hidden',m==='grupo');
+  document.getElementById('gi').classList.toggle('hidden',m==='individual');
+  reset();
+  if(m==='grupo') start();
+}
+
+// ── CANDIDATO ─────────────────────────────────────────────────────────────
+function setCand(id){
+  if(modo!=='individual') return;
+  ['renata','kassio','jheniffer','wesley'].forEach(x=>document.getElementById('b'+x[0]).classList.remove('on'));
+  document.getElementById('b'+id[0]).classList.add('on');
+  cand=id; reset(); start();
+}
+
+// ── INICIAR ───────────────────────────────────────────────────────────────
+function start(){
+  idx=0; boas=0; clearMsgs(); updProg();
+  document.getElementById('brt').classList.remove('hidden');
+  setTimeout(()=>{
+    const intro = modo==='grupo'
+      ? 'Bom dia a todos. Vou conduzir a entrevista. Quem responder, se identifique antes. Vamos começar.'
+      : 'Bom dia. Vou fazer algumas perguntas sobre sua solicitação de visto. Responda com calma e objetividade.';
+    addMsg('c',intro);
+    setTimeout(()=>pergunta(),1100);
+  },300);
+}
+
+function getQs(){ return modo==='individual'?QI[cand]:QG; }
+
+function pergunta(){
+  const qs=getQs();
+  if(idx>=qs.length){encerrar();return;}
+  showTyp(()=>{
+    addMsg('c',qs[idx]);
+    aguarda=true;
+    document.getElementById('bn').classList.add('hidden');
+    enInput(); updProg();
+  });
+}
+
+// ── ENVIAR ────────────────────────────────────────────────────────────────
+async function send(){
+  const el=document.getElementById('ui');
+  const txt=el.value.trim();
+  if(!txt||!aguarda) return;
+  aguarda=false; disInput();
+  el.value=''; el.style.height='auto';
+  const nome=modo==='grupo'?'':(cand?P[cand].nome:'');
+  addMsg('u',txt,nome);
+  await avaliar(txt);
+}
+
+// ── AVALIAR ───────────────────────────────────────────────────────────────
+async function avaliar(texto){
+  const qs=getQs(); const perg=qs[idx];
+  const perfil=modo==='individual'&&cand?P[cand]:null;
+
+  const sys = modo==='individual'
+    ? `Você é um cônsul americano simulado. Sua função é avaliar respostas de candidatos ao visto B1/B2 e sempre mostrar como deveria soar a resposta ideal.
+
+VIAGEM DO GRUPO: Orlando e Nova York, 19/12/2026 a 02/01/2027 (14 dias), turismo, sem parentes nos EUA, IR e cartão internacional.
+
+PERFIL:
+${perfil.ctx}
+
+CRITÉRIOS:
+- "boa": 1-3 frases, direta, natural, reforça vínculo com Brasil, sem informações desnecessárias
+- "ok": correta mas longa, ensaiada, vaga, perde oportunidade de reforçar vínculo
+- "ruim": inconsistente, defensiva, levanta suspeitas, contradiz perfil, muito longa
+
+RETORNE SOMENTE JSON, sem markdown:
+{"nota":"boa"|"ok"|"ruim","avaliacao":"2-3 frases sobre o que foi bom ou o que melhorar","resposta_ideal":"Como deveria soar exatamente, na 1ª pessoa, curta e natural","dica":"1 dica prática específica"}`
+    : `Você é um cônsul americano simulado treinando um grupo de 4 candidatos a visto B1/B2.
+VIAGEM: Orlando+Nova York, 19/12/2026 a 02/01/2027, 14 dias, turismo, sem parentes nos EUA.
+GRUPO: Renata (eng civil PJ 3 meses THA, Araucária, casada Kassio, tem apto+casa+moto), Kassio (empresário Bado Vidros 2 anos 9 func, casado Renata, filha no Brasil), Jheniffer (analista CLT TECVERDE 6 meses, mora SP por transferência, casada 5 anos Wesley, apto Araucária), Wesley (coord PJ TECVERDE 4+ anos, mora SP, casado 5 anos Jheniffer, visto negado antes, judoca).
+RETORNE SOMENTE JSON:
+{"nota":"boa"|"ok"|"ruim","avaliacao":"2-3 frases avaliando, checar coerência em perguntas cruzadas","resposta_ideal":"Como deveria soar, curto e natural","dica":"1 dica prática"}`;
+
+  showTypFb();
+  try{
+    const r=await fetch('https://api.anthropic.com/v1/messages',{
+      method:'POST',
+      headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({
+        model:'claude-sonnet-4-6',max_tokens:400,
+        system:sys,
+        messages:[{role:'user',content:`Pergunta: "${perg}"\nResposta: "${texto}"`}]
+      })
+    });
+    const d=await r.json();
+    const raw=d.content?.[0]?.text||'';
+    const parsed=JSON.parse(raw.replace(/```json|```/g,'').trim());
+    hideTypFb();
+    if(parsed.nota==='boa') boas++;
+    showFb(parsed);
+  }catch(e){
+    hideTypFb();
+    showFb({nota:'ok',avaliacao:'Sem conexão com a IA agora. Continue praticando!',resposta_ideal:'',dica:''});
+  }
+  idx++; updProg();
+  setTimeout(()=>{
+    if(idx<getQs().length) document.getElementById('bn').classList.remove('hidden');
+    else encerrar();
+  },300);
+}
+
+// ── ENCERRAR ──────────────────────────────────────────────────────────────
+function encerrar(){
+  const tot=idx, pct=tot>0?Math.round(boas/tot*100):0;
+  const em=pct>=80?'🟢':pct>=60?'🟡':'🔴';
+  const msg=pct>=80?'Ótimo preparo! Respostas naturais e diretas.':pct>=60?'Bom desempenho. Revise as respostas marcadas.':'Mais treino necessário. Foque em respostas mais curtas.';
+  showTyp(()=>{
+    addMsg('c',`${em} Treino concluído. ${boas} de ${tot} respostas ótimas (${pct}%). ${msg}`);
+    document.getElementById('bn').classList.add('hidden');
+  });
+}
+
+// ── UI HELPERS ────────────────────────────────────────────────────────────
+function addMsg(role,txt,nome){
+  const el=document.getElementById('msgs');
+  const emp=el.querySelector('.emp'); if(emp)emp.remove();
+  const d=document.createElement('div'); d.className=`msg ${role==='c'?'c':'u'}`;
+  const av=document.createElement('div'); av.className=`mav ${role==='c'?'cav2':'uav'}`;
+  av.textContent=role==='c'?'🏛':(cand?P[cand]?.av||'?':'👤');
+  const b=document.createElement('div'); b.className='bub';
+  if(role!=='c'&&nome){const l=document.createElement('div');l.className='mlbl';l.textContent=nome;b.appendChild(l);}
+  const t=document.createElement('span');t.textContent=txt;b.appendChild(t);
+  d.appendChild(av);d.appendChild(b);el.appendChild(d);
+  el.scrollTop=el.scrollHeight;
+}
+
+function showFb(p){
+  const el=document.getElementById('msgs');
+  const w=document.createElement('div');w.className='fbw';
+  // avaliação
+  const f=document.createElement('div');
+  f.className=`fb ${p.nota==='boa'?'fg':p.nota==='ok'?'fw':'fr'}`;
+  const fl=document.createElement('div');fl.className='fll';
+  fl.textContent=p.nota==='boa'?'✓ Boa resposta':p.nota==='ok'?'△ Pode melhorar':'✗ Precisa rever';
+  const ft=document.createElement('div');ft.textContent=p.avaliacao;
+  f.appendChild(fl);f.appendChild(ft);w.appendChild(f);
+  // ideal
+  if(p.resposta_ideal){
+    const i=document.createElement('div');i.className='fb fid';
+    const il=document.createElement('div');il.className='fll';
+    il.textContent=p.nota==='boa'?'💬 Como você disse (ótimo)':'💬 Como deveria soar';
+    const it=document.createElement('div');it.className='fit';it.textContent=`"${p.resposta_ideal}"`;
+    i.appendChild(il);i.appendChild(it);w.appendChild(i);
+  }
+  // dica
+  if(p.dica){
+    const dc=document.createElement('div');dc.className='fb fdc';dc.textContent=`💡 ${p.dica}`;w.appendChild(dc);
+  }
+  el.appendChild(w);el.scrollTop=el.scrollHeight;
+}
+
+function showTyp(cb){
+  const el=document.getElementById('msgs');
+  const w=document.createElement('div');w.className='msg c';
+  const av=document.createElement('div');av.className='mav cav2';av.textContent='🏛';
+  const t=document.createElement('div');t.className='typ';t.innerHTML='<span></span><span></span><span></span>';
+  w.appendChild(av);w.appendChild(t);el.appendChild(w);el.scrollTop=el.scrollHeight;
+  typEl=w;
+  setTimeout(()=>{if(typEl){typEl.remove();typEl=null;}cb();},900);
+}
+
+function showTypFb(){
+  const el=document.getElementById('msgs');
+  const d=document.createElement('div');
+  d.className='fb fw';d.style.marginLeft='38px';d.style.opacity='0.5';d.style.fontStyle='italic';d.style.fontSize='11px';
+  d.textContent='Avaliando resposta...';
+  el.appendChild(d);el.scrollTop=el.scrollHeight;typFbEl=d;
+}
+function hideTypFb(){if(typFbEl){typFbEl.remove();typFbEl=null;}}
+function clearMsgs(){document.getElementById('msgs').innerHTML='<div class="emp"><div class="emp-ic">🎯</div><div class="emp-t">Iniciando simulação...</div></div>';}
+function enInput(){document.getElementById('ui').disabled=false;document.getElementById('bs').disabled=false;document.getElementById('ui').focus();}
+function disInput(){document.getElementById('ui').disabled=true;document.getElementById('bs').disabled=true;}
+function updProg(){const q=getQs();document.getElementById('pf').style.width=(q&&q.length?idx/q.length*100:0)+'%';}
+function next(){document.getElementById('bn').classList.add('hidden');pergunta();}
+
+function reset(){
+  idx=0;boas=0;aguarda=false;
+  document.getElementById('pf').style.width='0%';
+  document.getElementById('bn').classList.add('hidden');
+  document.getElementById('brt').classList.add('hidden');
+  disInput();
+  if(gravando)stopRec();
+  document.getElementById('msgs').innerHTML='<div class="emp"><div class="emp-ic">🎯</div><div class="emp-t">Selecione quem vai treinar<br>para começar.</div></div>';
+}
+
+function hk(e){if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send();}}
+function ar(el){el.style.height='auto';el.style.height=Math.min(el.scrollHeight,100)+'px';}
+
+// ── MIC — iOS Safari + Android Chrome ────────────────────────────────────
+function toggleMic(){gravando?stopRec():startRec();}
+
+function startRec(){
+  if(!micSuport) return;
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  recog=new SR();
+  recog.lang='pt-BR';
+  recog.continuous=false;
+  recog.interimResults=true;
+  recog.maxAlternatives=1;
+
+  recog.onstart=()=>{
+    gravando=true;
+    const bm=document.getElementById('bm');
+    bm.classList.add('rec');bm.textContent='⏹';
+    const mh=document.getElementById('mh');
+    mh.textContent='Gravando... fale sua resposta';mh.classList.add('rec');
+  };
+
+  recog.onresult=(e)=>{
+    let t='';
+    for(let i=e.resultIndex;i<e.results.length;i++) t+=e.results[i][0].transcript;
+    const ui=document.getElementById('ui');
+    ui.value=t; ar(ui);
+  };
+
+  recog.onend=()=>{
+    stopRec();
+    const t=document.getElementById('ui').value.trim();
+    if(t&&aguarda) send();
+  };
+
+  recog.onerror=(e)=>{
+    stopRec();
+    if(e.error==='not-allowed'){
+      document.getElementById('mn').textContent='Permissão de microfone negada. Permita nas configurações do navegador.';
+      document.getElementById('mn').classList.remove('hidden');
+    }
+  };
+
+  try{ recog.start(); }catch(e){ stopRec(); }
+}
+
+function stopRec(){
+  gravando=false;
+  if(recog){try{recog.stop();}catch(e){}recog=null;}
+  const bm=document.getElementById('bm');
+  bm.classList.remove('rec');bm.textContent='🎤';
+  const mh=document.getElementById('mh');
+  mh.textContent='Toque em 🎤 para responder por voz';
+  mh.classList.remove('rec');
+}
+
+// init
+disInput();
+</script>
+</body>
+</html>
